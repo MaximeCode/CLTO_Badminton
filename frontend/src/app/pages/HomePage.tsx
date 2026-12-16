@@ -5,8 +5,7 @@ import { Hero, type HeroSlide } from '../components/Hero';
 import { Seo } from '../components/Seo';
 import { DEFAULT_DESCRIPTION, SITE_NAME } from '@/utils/seo';
 import { getHomeHeros, getHomeSections, type HomeSectionsPayload } from '@/api/strapi/home';
-import { getAdherentsCount } from '@/api/gestion/adherents';
-import { getParametresGlobaux } from '@/api/strapi/parametre-globaux';
+import { getHomeAdherentsStats } from '@/api/home/adherentsStats';
 import { readBootstrapJson } from '@/utils/buildBootstrap';
 import type { Hero as HeroType } from '@/types/herosType';
 import { pickMediaUrl } from '@/utils/media';
@@ -27,12 +26,11 @@ const Partners = lazy(() =>
   import('../components/Partners').then((m) => ({ default: m.Partners })),
 );
 
-const PLAYER_ACCOUNT_URL = "https://www.gestion.cltobadminton.fr/";
+const PLAYER_ACCOUNT_URL = 'https://www.gestion.cltobadminton.fr/';
 
-const QUICK_LINKS = [
+const BASE_QUICK_LINKS = [
   { label: 'Nos créneaux hebdomadaires', to: '/creneaux', icon: Clock, target: '_self' },
   { label: 'Compte Joueur', to: PLAYER_ACCOUNT_URL, icon: UserCircle, target: '_blank' },
-  // { label: 'Fondamentaux financiers', to: 'https://drive.google.com/file/d/1v_5tPPkpr6saTtlvKgS-YKzJWRZBuazp/view?usp=drive_link', icon: File, target: '_blank' },
 ] as const;
 
 function BelowFoldFallback() {
@@ -45,6 +43,10 @@ export function HomePage() {
   );
   const [sections, setSections] = useState<HomeSectionsPayload | null>(null);
   const [adherentsCount, setAdherentsCount] = useState<string>('…');
+  const [afficherFf, setAfficherFf] = useState<{ afficher: boolean; lien: string | null }>({
+    afficher: false,
+    lien: null,
+  });
 
   const homeJsonLd = useMemo(
     () => ({
@@ -68,6 +70,20 @@ export function HomePage() {
     }),
     [],
   );
+
+  // Quick links : BASE_QUICK_LINKS + FF_QUICK_LINK si afficher_ff est true et lien_ff est non null
+  const quickLinks = useMemo(() => {
+    if (!afficherFf.afficher || !afficherFf.lien) return [...BASE_QUICK_LINKS];
+    return [
+      ...BASE_QUICK_LINKS,
+      {
+        label: 'Fondamentaux financiers',
+        to: afficherFf.lien,
+        icon: File,
+        target: '_blank' as const,
+      },
+    ];
+  }, [afficherFf.afficher, afficherFf.lien]);
 
   // Bootstrap build → affichage immédiat ; refresh différé pour ne pas bloquer PSI
   useEffect(() => {
@@ -120,24 +136,23 @@ export function HomePage() {
     };
   }, []);
 
-  // Nombre d'adhérents (API gestion, saison_id Strapi)
+  // Stats home : nombre d'adhérents + afficher_ff (via service)
   useEffect(() => {
     let cancelled = false;
-    async function loadAdherentsCount() {
+    async function loadHomeAdherentsStats() {
       try {
-        const parametres = await getParametresGlobaux();
-        const saisonId = parametres?.saison_id;
-        if (saisonId == null) {
-          throw new Error("L'identifiant de saison n'est pas configuré.");
-        }
-        const count = await getAdherentsCount(saisonId);
-        if (!cancelled) setAdherentsCount(String(count));
+        const { adherentsCount: count, afficher_ff, lien_ff } = await getHomeAdherentsStats();
+        console.log('afficher_ff', afficher_ff);
+        console.log('lien_ff', lien_ff);
+        if (cancelled) return;
+        setAdherentsCount(String(count));
+        setAfficherFf({ afficher: afficher_ff, lien: lien_ff ?? null });
       } catch (error) {
-        console.error('[HomePage] getAdherentsCount failed:', error);
+        console.error('[HomePage] getHomeAdherentsStats failed:', error);
         if (!cancelled) setAdherentsCount('-');
       }
     }
-    loadAdherentsCount();
+    loadHomeAdherentsStats();
     return () => {
       cancelled = true;
     };
@@ -174,7 +189,7 @@ export function HomePage() {
           aria-label="Accès rapide"
           className="flex flex-wrap items-center justify-center gap-2 md:gap-3"
         >
-          {QUICK_LINKS.map(({ label, to, icon: Icon, target }) => (
+          {quickLinks.map(({ label, to, icon: Icon, target }) => (
             <Link
               key={to}
               to={to}

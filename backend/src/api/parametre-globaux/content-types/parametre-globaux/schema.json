@@ -30,6 +30,13 @@
       "type": "component",
       "component": "creneaux.indispo-gymnase",
       "repeatable": true
+    },
+    "afficher_ff": {
+      "type": "boolean",
+      "default": false
+    },
+    "lien_ff": {
+      "type": "string"
     }
   }
 }

@@ -48,6 +48,8 @@ export async function getParametresGlobaux(): Promise<ParametreGlobaux | null> {
       saison_id: data.saison_id ?? null,
       creneaux_complets: mapCreneauxComplets(data.creneaux_complets),
       indispo_gymnase: mapJoursFeries(data.indispo_gymnase),
+      afficher_ff: data.afficher_ff ?? false,
+      lien_ff: typeof data.lien_ff === "string" ? data.lien_ff.trim() || null : null,
     };
   } catch (error) {
     // Strapi renvoie 404 tant que le single type n'a pas été créé / publié

@@ -17,4 +17,6 @@ export type ParametreGlobaux = Base & {
   creneaux_complets: string[];
   /** Périodes sans créneaux (jours fériés, gym indispo, vacances…). */
   indispo_gymnase: JourIndispo[];
+  afficher_ff: boolean;
+  lien_ff: string | null;
 };
