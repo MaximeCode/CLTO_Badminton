@@ -77,9 +77,8 @@ export function AdultesLoisirsPage() {
     (carte) => carte?.contenu && carte.contenu.length > 0,
   );
   const avantages = data?.les_avantages;
-  const envieDeProgresser = data?.envie_de_progresser;
-  const hasEnvieDeProgresser = Boolean(
-    envieDeProgresser?.contenu && envieDeProgresser.contenu.length > 0,
+  const envieDeProgresser = (data?.envie_de_progresser ?? []).filter(
+    (carte) => carte?.contenu && carte.contenu.length > 0,
   );
 
   return (
@@ -135,27 +134,38 @@ export function AdultesLoisirsPage() {
         </div>
       </Section>
 
-      {hasEnvieDeProgresser && envieDeProgresser && (
+      {envieDeProgresser.length > 0 && (
         <Section className="bg-white">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto bg-white rounded-lg p-8 shadow-lg"
-          >
-            <h2 className="font-primary text-5xl md:text-6xl text-primary mb-4 text-center">
-              {envieDeProgresser.titre}
-            </h2>
-            <div className="space-y-4 text-gray-700 [&_a]:text-secondary [&_li]:text-sm [&_li]:text-primary-accent [&_p]:mb-2 [&_p]:text-sm [&_p]:text-primary-accent sm:[&_li]:text-base sm:[&_p]:text-base">
-              <BlocksRenderer
-                content={envieDeProgresser.contenu}
-                size="lg"
-                headingOffset={1}
-                listVariant={listVariantFromTitle(envieDeProgresser.titre)}
-              />
-            </div>
-          </motion.div>
+          <div className={cardsGridClass(envieDeProgresser.length)}>
+            {envieDeProgresser.map((carte, index) => (
+              <motion.div
+                key={carte.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                className="bg-white rounded-lg p-8 shadow-lg"
+              >
+                <h2
+                  className={
+                    envieDeProgresser.length <= 1
+                      ? 'font-primary text-5xl md:text-6xl text-primary mb-4 text-center'
+                      : 'font-primary text-2xl text-primary mb-4'
+                  }
+                >
+                  {carte.titre}
+                </h2>
+                <div className="space-y-4 text-gray-700 [&_a]:text-secondary [&_li]:text-sm [&_li]:text-primary-accent [&_p]:mb-2 [&_p]:text-sm [&_p]:text-primary-accent sm:[&_li]:text-base sm:[&_p]:text-base">
+                  <BlocksRenderer
+                    content={carte.contenu}
+                    size="lg"
+                    headingOffset={envieDeProgresser.length <= 1 ? 1 : 3}
+                    listVariant={listVariantFromTitle(carte.titre)}
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </Section>
       )}
 

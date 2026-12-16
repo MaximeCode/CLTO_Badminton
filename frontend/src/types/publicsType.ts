@@ -29,7 +29,7 @@ type PublicFields = {
 export type PublicAdultesCompetiteurs = Base &
   PublicFields & {
     prix_licence?: number | null;
-    envie_de_progresser?: InformationsPublic | null;
+    envie_de_progresser?: InformationsPublic[];
     vie_du_club: InformationsPublic[];
     tournois_competitions: ContenuPublic[];
     inscription_champ?: InformationsPublic | null;
@@ -38,7 +38,7 @@ export type PublicAdultesCompetiteurs = Base &
 export type PublicAdultesLoisirs = Base &
   PublicFields & {
     prix_licence?: number | null;
-    envie_de_progresser?: InformationsPublic | null;
+    envie_de_progresser?: InformationsPublic[];
     vie_du_club: InformationsPublic[];
   };
 

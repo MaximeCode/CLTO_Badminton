@@ -88,7 +88,7 @@ export async function getPublicAdultesCompetiteurs(): Promise<PublicAdultesCompe
     documentId: data.documentId,
     ...mapBannerFields(data),
     prix_licence: data.prix_licence ?? null,
-    envie_de_progresser: mapInformation(data.envie_de_progresser),
+    envie_de_progresser: mapInformations(data.envie_de_progresser),
     vie_du_club: mapInformations(data.vie_du_club),
     tournois_competitions: mapContenus(data.tournois_competitions),
     inscription_champ: mapInformation(data.inscription_champ),
@@ -103,7 +103,7 @@ export async function getPublicAdultesLoisirs(): Promise<PublicAdultesLoisirs> {
     documentId: data.documentId,
     ...mapBannerFields(data),
     prix_licence: data.prix_licence ?? null,
-    envie_de_progresser: mapInformation(data.envie_de_progresser),
+    envie_de_progresser: mapInformations(data.envie_de_progresser),
     vie_du_club: mapInformations(data.vie_du_club),
     les_avantages: mapInformation(data.les_avantages),
   };
