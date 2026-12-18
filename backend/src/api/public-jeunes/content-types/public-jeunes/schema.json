@@ -36,6 +36,11 @@
       "component": "contenu-page.contenu",
       "repeatable": true
     },
+    "envie_de_progresser": {
+      "type": "component",
+      "component": "infos-publics.carte-d-informations",
+      "repeatable": true
+    },
     "inscription_champ": {
       "type": "component",
       "component": "infos-publics.carte-d-informations",

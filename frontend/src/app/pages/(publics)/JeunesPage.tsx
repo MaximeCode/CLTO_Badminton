@@ -86,6 +86,9 @@ export function JeunesPage() {
     (item) => item?.contenu && item.contenu.length > 0,
   );
   const avantages = data?.les_avantages;
+  const envieDeProgresser = (data?.envie_de_progresser ?? []).filter(
+    (carte) => carte?.contenu && carte.contenu.length > 0,
+  );
   const inscriptionChamp = data?.inscription_champ;
   const prixVolants = (data?.prix_volants ?? []).filter(
     (item) => item != null && item.prix != null,
@@ -493,6 +496,41 @@ export function JeunesPage() {
               </div>
             </div>
           </motion.div>
+        </Section>
+      )}
+
+      {envieDeProgresser.length > 0 && (
+        <Section className="bg-white">
+          <div className={cardsGridClass(envieDeProgresser.length)}>
+            {envieDeProgresser.map((carte, index) => (
+              <motion.div
+                key={carte.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                className="bg-white rounded-lg p-8 shadow-lg"
+              >
+                <h2
+                  className={
+                    envieDeProgresser.length <= 1
+                      ? 'font-primary text-5xl md:text-6xl text-primary mb-4 text-center'
+                      : 'font-primary text-2xl text-primary mb-4'
+                  }
+                >
+                  {carte.titre}
+                </h2>
+                <div className="space-y-4 text-gray-700 [&_a]:text-secondary [&_li]:text-sm [&_li]:text-primary-accent [&_p]:mb-2 [&_p]:text-sm [&_p]:text-primary-accent sm:[&_li]:text-base sm:[&_p]:text-base">
+                  <BlocksRenderer
+                    content={carte.contenu}
+                    size="lg"
+                    headingOffset={envieDeProgresser.length <= 1 ? 1 : 3}
+                    listVariant={listVariantFromTitle(carte.titre)}
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </Section>
       )}
 

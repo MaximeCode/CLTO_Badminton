@@ -55,6 +55,7 @@ export type PublicJeunes = Base &
     informations: InformationsPublic[];
     entrainements: InformationsPublic[];
     tournois_competitions: ContenuPublic[];
+    envie_de_progresser?: InformationsPublic[];
     inscription_champ?: InformationsPublic | null;
     prix_volants: PrixVolant[];
   };
